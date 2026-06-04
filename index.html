@@ -161,30 +161,22 @@ async function fetchGold() {
 
   try {
     const [goldRes, fxRes] = await Promise.all([
-      fetch('https://www.goldapi.io/api/XAU/USD', {
-        headers: {
-          'x-access-token': GOLD_API_KEY,
-          'Content-Type': 'application/json'
-        }
-      }),
-      fetch('https://api.allorigins.win/raw?url=https://www.goldapi.io/api/XAU/USD', { 
-        headers: {
-          'x-access-token': GOLD_API_KEY,
-          'Content-Type': 'application/json'
-        }
-      }),
+      fetch('https://api.metals.live/v1/spot/gold'),
+      fetch('https://api.frankfurter.app/latest?from=USD&to=GBP')
+    ]);
 
-    const gold = await goldRes.json();
-    const fx   = await fxRes.json();
+    const goldData = await goldRes.json();
+    const fx       = await fxRes.json();
 
-    if (!gold.price) throw new Error(gold.message || 'API error');
-
-    const usd     = gold.price;
+    const usd     = goldData[0].price;
     const gbpRate = fx.rates.GBP;
     const gbp     = usd * gbpRate;
-    const chg     = gold.ch  || 0;
-    const chgPct  = gold.chp || 0;
-    const isUp    = chg >= 0;
+    const chg     = 0;
+    const chgPct  = 0;
+    const isUp    = true;
+
+    const gold = { price: usd, ch: chg, chp: chgPct };
+    if (!gold.price) throw new Error('API error');
 
     document.getElementById('usd-price').textContent =
       '$' + usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
