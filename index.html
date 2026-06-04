@@ -72,7 +72,7 @@
 </div>
 
 <script>
-const GOLD_API_KEY = "e866ed0e1d2af642690c99fcef38eb25228d205b0699efbc86f855bfd871249c";
+const SERVER_URL = "https://script.google.com/macros/s/AKfycbwVXws04zjN3lBB58Y8NpbW9iIprL4AHEAI59ftfeNNpncKLyENruKEFRKi8v3QEfBrkg/exec";
 
 async function fetchGold() {
   const btn    = document.getElementById('fetch-btn');
@@ -82,36 +82,24 @@ async function fetchGold() {
   status.textContent = 'Fetching live price…';
 
   try {
-    const [goldRes, fxRes] = await Promise.all([
-      fetch('https://www.gold-api.com/price/XAU', {
-        headers: { 'x-access-token': GOLD_API_KEY }
-      }),
-      fetch('https://api.frankfurter.app/latest?from=USD&to=GBP')
-    ]);
+    const res  = await fetch(SERVER_URL);
+    const data = await res.json();
 
-    const gold = await goldRes.json();
-    const fx   = await fxRes.json();
+    if (data.error) throw new Error(data.error);
 
-    if (!gold.price) throw new Error('No price returned');
-
-    const usd     = gold.price;
-    const gbpRate = fx.rates.GBP;
-    const gbp     = usd * gbpRate;
-    const chg     = gold.prev_close_price ? usd - gold.prev_close_price : 0;
-    const chgPct  = gold.prev_close_price ? ((chg / gold.prev_close_price) * 100) : 0;
-    const isUp    = chg >= 0;
+    const isUp = data.isUp;
 
     document.getElementById('usd-price').textContent =
-      '$' + usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      '$' + parseFloat(data.usd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     document.getElementById('gbp-price').textContent =
-      '£' + gbp.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      '£' + parseFloat(data.gbp).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     const pctEl = document.getElementById('pct-change');
-    pctEl.textContent = (isUp ? '+' : '') + chgPct.toFixed(2) + '%';
+    pctEl.textContent = (isUp ? '+' : '') + data.chgPct + '%';
     pctEl.className   = 'metric-value ' + (isUp ? 'up' : 'down');
 
     const chgEl = document.getElementById('usd-change');
-    chgEl.textContent = (isUp ? '▲' : '▼') + ' $' + Math.abs(chg).toFixed(2) + ' vs prior close';
+    chgEl.textContent = (isUp ? '▲' : '▼') + ' $' + Math.abs(parseFloat(data.chg)).toFixed(2) + ' vs prior close';
     chgEl.className   = 'change ' + (isUp ? 'up' : 'down');
 
     const now = new Date();
