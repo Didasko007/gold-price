@@ -167,7 +167,7 @@ async function fetchGold() {
           'Content-Type': 'application/json'
         }
       }),
-      fetch('https://corsproxy.io/?https://www.goldapi.io/api/XAU/USD', {
+      fetch('https://api.allorigins.win/raw?url=https://www.goldapi.io/api/XAU/USD', { 
         headers: {
           'x-access-token': GOLD_API_KEY,
           'Content-Type': 'application/json'
