@@ -75,14 +75,12 @@
 const SERVER_URL = "https://script.google.com/macros/s/AKfycbwVXws04zjN3lBB58Y8NpbW9iIprL4AHEAI59ftfeNNpncKLyENruKEFRKi8v3QEfBrkg/exec";
 
 async function fetchGold() {
-  const btn    = document.getElementById('fetch-btn');
   const status = document.getElementById('status');
-  btn.disabled = true;
-  status.className = 'status';
+
   status.textContent = 'Fetching live price…';
 
   try {
-    const res  = await fetch(SERVER_URL);
+    const res = await fetch(SERVER_URL);
     const data = await res.json();
 
     if (data.error) throw new Error(data.error);
@@ -90,31 +88,35 @@ async function fetchGold() {
     const isUp = data.isUp;
 
     document.getElementById('usd-price').textContent =
-      '$' + parseFloat(data.usd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      '$' + parseFloat(data.usd).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
     document.getElementById('gbp-price').textContent =
-      '£' + parseFloat(data.gbp).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      '£' + parseFloat(data.gbp).toLocaleString('en-GB', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
 
     const pctEl = document.getElementById('pct-change');
     pctEl.textContent = (isUp ? '+' : '') + data.chgPct + '%';
-    pctEl.className   = 'metric-value ' + (isUp ? 'up' : 'down');
+    pctEl.className = 'metric-value ' + (isUp ? 'up' : 'down');
 
     const chgEl = document.getElementById('usd-change');
-    chgEl.textContent = (isUp ? '▲' : '▼') + ' $' + Math.abs(parseFloat(data.chg)).toFixed(2) + ' vs prior close';
-    chgEl.className   = 'change ' + (isUp ? 'up' : 'down');
+    chgEl.textContent =
+      (isUp ? '▲' : '▼') +
+      ' $' + Math.abs(parseFloat(data.chg)).toFixed(2) +
+      ' vs prior close';
+    chgEl.className = 'change ' + (isUp ? 'up' : 'down');
 
-    const now = new Date();
-    document.getElementById('updated-time').textContent =
-      'Updated ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    status.textContent = '';
+    status.textContent = 'Updated';
 
-  } catch(e) {
-    status.className = 'status error';
-    status.textContent = 'Could not fetch price. Check connection.';
-    console.error(e);
+  } catch (err) {
+    console.error(err);
+    status.textContent = 'Could not fetch price';
   }
 
-  btn.disabled = false;
-}
 </script>
 </body>
 </html>
