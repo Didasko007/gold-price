@@ -167,8 +167,12 @@ async function fetchGold() {
           'Content-Type': 'application/json'
         }
       }),
-      fetch('https://api.frankfurter.app/latest?from=USD&to=GBP')
-    ]);
+      fetch('https://corsproxy.io/?https://www.goldapi.io/api/XAU/USD', {
+        headers: {
+          'x-access-token': GOLD_API_KEY,
+          'Content-Type': 'application/json'
+        }
+      }),
 
     const gold = await goldRes.json();
     const fx   = await fxRes.json();
